@@ -1,0 +1,119 @@
+---
+import { type Product } from '../data/products';
+import { type Lang } from '../i18n/types';
+import { t } from '../i18n';
+
+interface Props {
+  product: Product;
+  lang: Lang;
+  href: string;
+}
+const { product, lang, href } = Astro.props;
+const d = t(lang);
+---
+
+<article class="card">
+  <div class="card-media">
+    <svg viewBox="0 0 200 120" aria-hidden="true">
+      <rect x="20" y="26" width="160" height="68" rx="6" fill="var(--navy-05)" stroke="var(--line)"/>
+      <path d="M20 60 H180 M60 26 V94 M100 26 V94 M140 26 V94" stroke="var(--teal)" stroke-width="1.4" opacity="0.55"/>
+    </svg>
+    <span class="card-badge">{product.badge}</span>
+  </div>
+  <div class="card-body">
+    <h3>{product.name[lang]}</h3>
+    <p class="tagline">{product.tagline[lang]}</p>
+    <p class="material">{product.material}</p>
+    <p>specs</p>
+      <div class="card-actions">
+      <a class="btn btn-ghost card-link" href={href}>{d.products.addToRfq}</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  }
+  .card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-3px);
+    border-color: rgba(14, 154, 167, 0.4);
+  }
+  .card-media {
+    position: relative;
+    background: linear-gradient(160deg, var(--surface) 0%, var(--surface-2) 100%);
+  }
+  .card-media svg {
+    width: 100%;
+    padding: 1.2rem 1.4rem;
+  }
+  .card-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--white);
+    background: var(--teal);
+    padding: 0.35em 0.8em;
+    border-radius: 999px;
+  }
+  .card-body {
+    padding: var(--sp-3);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    flex: 1;
+  }
+  .card-body h3 {
+    font-size: 1.08rem;
+  }
+  .tagline {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .material {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: var(--teal);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .specs {
+    list-style: none;
+    border-top: 1px solid var(--line);
+    padding-top: 0.7rem;
+    margin-top: auto;
+  }
+  .specs li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.82rem;
+    padding: 0.22em 0;
+  }
+  .specs span {
+    color: var(--muted);
+  }
+  .specs strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .card-actions {
+    display: flex;
+  }
+  .card-link {
+    width: 100%;
+    padding: 0.65em 1em;
+    font-size: 0.85rem;
+  }
+</style>
