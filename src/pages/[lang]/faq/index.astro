@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { type Lang } from '../../../i18n/types';
+import { t } from '../../../i18n';
+import { FAQ_TOPICS } from '../../../data/faq';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'en' } }, { params: { lang: 'zh' } }, { params: { lang: 'id' } }, { params: { lang: 'th' } }, { params: { lang: 'vi' } }, { params: { lang: 'fil' } }];
+}
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.params;
+const d = t(lang);
+const topics = FAQ_TOPICS.map((topic) => ({
+  slug: topic.slug,
+  label: topic.label[lang],
+  items: topic.items.map((item) => ({ q: item.q[lang], a: item.a[lang] })),
+}));
+---
+
+<BaseLayout lang={lang} title={d.faq.title} description={d.faq.subtitle}>
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow">{d.nav.faq}</p>
+      <h1>{d.faq.title}</h1>
+      <p>{d.faq.subtitle}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <nav class="topic-nav" aria-label="FAQ topics">
+        <a href="#faq-thermal">{topics[0].label}</a>
+        <a href="#faq-precision">{topics[1].label}</a>
+        <a href="#faq-custom">{topics[2].label}</a>
+        <a href="#faq-delivery">{topics[3].label}</a>
+        <a href="#faq-soldering">{topics[4].label}</a>
+        <a href="#faq-reliability">{topics[5].label}</a>
+      </nav>
+
+      {topics.map((topic) => (
+        <div class="topic" id={`faq-${topic.slug}`}>
+          <h2>{topic.label}</h2>
+          {topic.items.map((item) => (
+            <details class="qa">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      ))}
+
+      <div class="faq-cta">
+        <a class="btn btn-primary" href={`/${lang}/rfq`}>{d.faq.ctaRfq}</a>
+        <a class="btn btn-ghost" href={`/${lang}/contact`}>{d.faq.ctaContact}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    background: linear-gradient(150deg, var(--navy-deep), var(--navy-soft));
+    color: var(--white);
+    padding-block: var(--sp-5) var(--sp-4);
+  }
+  .page-head .eyebrow {
+    color: var(--teal-bright);
+  }
+  .page-head h1 {
+    color: var(--white);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    margin-block: 0.3em 0.4em;
+  }
+  .page-head p {
+    color: rgba(255, 255, 255, 0.8);
+    max-width: 60ch;
+  }
+
+  .topic-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-block: var(--sp-4) var(--sp-5);
+    padding: var(--sp-2);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .topic-nav a {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--navy);
+    padding: 0.5em 0.9em;
+    border-radius: calc(var(--radius) - 2px);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .topic-nav a:hover {
+    background: var(--teal);
+    color: var(--white);
+  }
+
+  .topic {
+    margin-block-end: var(--sp-5);
+    scroll-margin-top: 90px;
+  }
+  .topic h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+    color: var(--navy);
+    margin-block-end: var(--sp-3);
+    padding-bottom: var(--sp-1);
+    border-bottom: 2px solid var(--teal);
+  }
+
+  .qa {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0 var(--sp-3);
+    margin-block-end: var(--sp-2);
+    overflow: hidden;
+  }
+  .qa summary {
+    font-weight: 600;
+    color: var(--body);
+    padding: var(--sp-3) 0;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .qa summary::-webkit-details-marker {
+    display: none;
+  }
+  .qa summary::after {
+    content: '+';
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--teal);
+    transition: transform 0.15s ease;
+  }
+  .qa[open] summary::after {
+    content: '−';
+  }
+  .qa p {
+    padding: 0 0 var(--sp-3);
+    color: var(--muted);
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+
+  .faq-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-block-start: var(--sp-5);
+    padding-block: var(--sp-4);
+    border-top: 1px solid var(--line);
+  }
+  .faq-cta .btn {
+    padding: 0.7em 1.5em;
+    font-size: 0.9rem;
+  }
+</style>
