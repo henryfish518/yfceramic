@@ -1,0 +1,175 @@
+---
+import { LANGS, LANG_LABELS, type Lang } from '../i18n/types';
+
+interface Props {
+  current: Lang;
+}
+const { current } = Astro.props;
+const sorted = [...LANGS];
+---
+
+<div class="lang-menu" data-lang-menu>
+  <button
+    class="lang-trigger"
+    type="button"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-label="Select language"
+  >
+    <svg class="lang-globe" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M3 12h18M12 3c2.5 2.4 3.8 5.6 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.6-3.8-9S9.5 5.4 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    </svg>
+    <span class="lang-current">{LANG_LABELS[current]}</span>
+    <svg class="lang-caret" viewBox="0 0 12 8" width="10" height="7" aria-hidden="true">
+      <path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <div class="lang-panel" role="listbox" aria-label="Languages" hidden>
+    {sorted.map((lang) => (
+      <a
+        href={`/${lang}/`}
+        lang={lang}
+        role="option"
+        aria-selected={lang === current ? 'true' : 'false'}
+        class:list={['lang-item', { current: lang === current }]}
+      >
+        <span class="lang-item-code">{lang.toUpperCase()}</span>
+        <span class="lang-item-name">{LANG_LABELS[lang]}</span>
+        <span class="lang-item-check" aria-hidden="true">✓</span>
+      </a>
+    ))}
+  </div>
+</div>
+
+<style>
+  .lang-menu {
+    position: relative;
+  }
+  .lang-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--body);
+    padding: 0.5em 0.85em;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--white);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .lang-trigger:hover {
+    border-color: var(--navy);
+    color: var(--navy);
+  }
+  .lang-globe {
+    color: var(--teal);
+    flex: none;
+  }
+  .lang-caret {
+    transition: transform 0.2s ease;
+    color: var(--muted);
+  }
+  .lang-menu.open .lang-caret {
+    transform: rotate(180deg);
+  }
+
+  .lang-panel {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    right: 0;
+    z-index: 60;
+    min-width: 13.5rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+    box-shadow: 0 14px 34px rgba(11, 47, 91, 0.16);
+    padding: 0.35rem;
+    overflow: hidden;
+  }
+  .lang-panel[hidden] {
+    display: none;
+  }
+
+  .lang-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    padding: 0.6em 0.8em;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    color: var(--body);
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .lang-item:hover {
+    background: var(--navy-05);
+    color: var(--navy);
+  }
+  .lang-item.current {
+    background: var(--navy-05);
+    color: var(--navy);
+    font-weight: 600;
+  }
+  .lang-item-code {
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--teal);
+    background: var(--teal-10, rgba(14, 154, 167, 0.12));
+    padding: 0.25em 0.5em;
+    border-radius: 0.35em;
+    flex: none;
+  }
+  .lang-item-name {
+    font-size: 0.88rem;
+    flex: 1;
+  }
+  .lang-item-check {
+    color: var(--teal);
+    font-size: 0.8rem;
+    font-weight: 700;
+    opacity: 0;
+  }
+  .lang-item.current .lang-item-check {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const menu = document.querySelector('[data-lang-menu]');
+  if (menu) {
+    const trigger = menu.querySelector('.lang-trigger');
+    const panel = menu.querySelector('.lang-panel');
+
+    const close = () => {
+      menu.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      panel.hidden = true;
+    };
+    const open = () => {
+      menu.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+      panel.hidden = false;
+    };
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      panel.hidden ? open() : close();
+    });
+
+    // close on outside click
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target)) close();
+    });
+
+    // close on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+    });
+  }
+</script>
