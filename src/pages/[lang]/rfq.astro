@@ -1,0 +1,212 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { type Lang } from '../../i18n/types';
+import { t } from '../../i18n';
+import { PRODUCTS } from '../../data/products';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'en' } }, { params: { lang: 'zh' } }, { params: { lang: 'id' } }, { params: { lang: 'th' } }, { params: { lang: 'vi' } }, { params: { lang: 'fil' } }];
+}
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.params;
+const d = t(lang);
+const productOptions = PRODUCTS.map((p) => ({ value: p.slug, label: p.name[lang] }));
+---
+
+<BaseLayout lang={lang} title={d.rfq.title} description={d.rfq.subtitle}>
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow">{d.common.rfq}</p>
+      <h1>{d.rfq.title}</h1>
+      <p>{d.rfq.subtitle}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container rfq-wrap">
+      <form id="rfq-form" class="rfq-form" novalidate>
+        <div class="form-grid">
+          <label class="field">
+            <span>{d.rfq.fields.name}</span>
+            <input type="text" name="name" required />
+          </label>
+          <label class="field">
+            <span>{d.rfq.fields.company}</span>
+            <input type="text" name="company" required />
+          </label>
+          <label class="field">
+            <span>{d.rfq.fields.email}</span>
+            <input type="email" name="email" required />
+          </label>
+          <label class="field">
+            <span>{d.rfq.fields.phone}</span>
+            <input type="tel" name="phone" />
+          </label>
+          <label class="field">
+            <span>{d.rfq.fields.country}</span>
+            <input type="text" name="country" placeholder="e.g. Indonesia" />
+          </label>
+          <label class="field">
+            <span>{d.rfq.fields.product}</span>
+            <select name="product">
+              {productOptions.map((o) => <option value={o.value}>{o.label}</option>)}
+            </select>
+          </label>
+          <label class="field">
+            <span>{d.rfq.fields.quantity}</span>
+            <input type="number" name="quantity" min="1" />
+          </label>
+          <label class="field">
+            <span>{d.rfq.fields.targetPrice}</span>
+            <input type="number" name="targetPrice" step="0.01" />
+          </label>
+          <label class="field field-wide">
+            <span>{d.rfq.fields.delivery}</span>
+            <input type="text" name="delivery" />
+          </label>
+          <label class="field field-wide">
+            <span>{d.rfq.fields.message}</span>
+            <textarea name="message" rows="4"></textarea>
+          </label>
+        </div>
+        <button class="btn btn-primary form-submit" type="submit">{d.rfq.submit}</button>
+        <p class="form-note">{d.common.freeSample}</p>
+      </form>
+
+      <div id="rfq-success" class="rfq-success" hidden>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="28" fill="var(--teal-10)"/>
+          <path d="M20 33 L29 42 L45 24" fill="none" stroke="var(--teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2>{d.rfq.successTitle}</h2>
+        <p>{d.rfq.successBody}</p>
+        <a class="btn btn-ghost" href={`/${lang}/`}>{d.rfq.backHome}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('rfq-form');
+  const success = document.getElementById('rfq-success');
+  if (form && success) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      // Demo mode: no backend yet. Hook this to Formspree / cloud-service later.
+      const data = Object.fromEntries(new FormData(form));
+      console.log('RFQ submitted:', data);
+      form.hidden = true;
+      success.hidden = false;
+      success.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+</script>
+
+<style>
+  .page-head {
+    background: linear-gradient(150deg, var(--navy-deep), var(--navy-soft));
+    color: var(--white);
+    padding-block: var(--sp-5) var(--sp-4);
+  }
+  .page-head .eyebrow {
+    color: var(--teal-bright);
+  }
+  .page-head h1 {
+    color: var(--white);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    margin-block: 0.3em 0.4em;
+  }
+  .page-head p {
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .rfq-wrap {
+    display: grid;
+    place-items: start center;
+  }
+  .rfq-form {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: var(--sp-4);
+    width: 100%;
+    max-width: 720px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-2) var(--sp-3);
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35em;
+  }
+  .field span {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    color: var(--ink);
+    padding: 0.65em 0.8em;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--teal);
+    background: var(--white);
+  }
+  .field-wide {
+    grid-column: 1 / -1;
+  }
+  .form-submit {
+    margin-top: var(--sp-3);
+    width: 100%;
+  }
+  .form-note {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.7em;
+  }
+  .rfq-success {
+    background: var(--teal-10);
+    border: 1px solid rgba(14, 154, 167, 0.3);
+    border-radius: var(--radius);
+    padding: var(--sp-5);
+    text-align: center;
+    max-width: 480px;
+  }
+  .rfq-success svg {
+    width: 72px;
+    margin: 0 auto 0.8em;
+  }
+  .rfq-success h2 {
+    font-size: 1.3rem;
+    margin-bottom: 0.4em;
+  }
+  .rfq-success p {
+    color: var(--body);
+    margin-bottom: var(--sp-3);
+  }
+
+  @media (max-width: 640px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
