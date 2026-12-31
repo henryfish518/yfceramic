@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { type Lang } from '../../../i18n/types';
+import { t } from '../../../i18n';
+import { PRODUCTS } from '../../../data/products';
+
+export function getStaticPaths() {
+  const langs = ['en', 'zh', 'id', 'th', 'vi', 'fil'] as const;
+  return PRODUCTS.flatMap((p) =>
+    langs.map((lang) => ({ params: { lang, slug: p.slug } })),
+  );
+}
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+const { lang, slug } = Astro.params;
+const d = t(lang);
+const product = PRODUCTS.find((p) => p.slug === slug);
+if (!product) {
+  return new Response(null, { status: 404 });
+}
+---
+
+<BaseLayout lang={lang} title={product.name[lang]} description={product.tagline[lang]}>
+  <section class="detail">
+    <div class="container detail-grid">
+      <div class="detail-media">
+        <svg viewBox="0 0 320 220" aria-hidden="true">
+          <rect x="40" y="40" width="240" height="140" rx="8" fill="var(--navy-05)" stroke="var(--line)"></rect>
+          <path d="M40 110 H280 M100 40 V180 M160 40 V180 M220 40 V180" stroke="var(--teal)" stroke-width="1.6" opacity="0.5" fill="none"></path>
+          <circle cx="280" cy="40" r="5" fill="var(--circuit)"></circle>
+          <circle cx="220" cy="40" r="5" fill="var(--circuit)"></circle>
+          <circle cx="160" cy="40" r="5" fill="var(--circuit)"></circle>
+        </svg>
+        <span class="detail-badge">{product.badge}</span>
+      </div>
+      <div class="detail-info">
+        <p class="eyebrow">{d.products.specsTitle}</p>
+        <h1>{product.name[lang]}</h1>
+        <p class="tagline">{product.tagline[lang]}</p>
+        <p class="material">{product.material}</p>
+        <ul class="spec-list">
+          {product.specs.map((s) => (
+            <li>
+              <span>{s.label}</span>
+              <strong>{s.value}</strong>
+            </li>
+          ))}
+        </ul>
+        <div class="detail-cta">
+          <a class="btn btn-primary" href={`/${lang}/rfq`}>{d.products.addToRfq}</a>
+          <a class="btn btn-ghost" href={`/${lang}/contact`}>{d.nav.contact}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .detail {
+    padding-block: var(--sp-5);
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-5);
+    align-items: start;
+  }
+  .detail-media {
+    position: relative;
+    background: linear-gradient(160deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: var(--sp-3);
+  }
+  .detail-media svg {
+    width: 100%;
+  }
+  .detail-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--white);
+    background: var(--teal);
+    padding: 0.4em 0.9em;
+    border-radius: 999px;
+  }
+  .detail-info h1 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    margin-block: 0.4em 0.4em;
+  }
+  .tagline {
+    color: var(--muted);
+    font-size: 1.02rem;
+    margin-bottom: 0.8em;
+  }
+  .material {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.82rem;
+    color: var(--teal);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: var(--sp-3);
+  }
+  .spec-list {
+    list-style: none;
+    display: grid;
+    gap: 0.6rem;
+    border-top: 1px solid var(--line);
+    padding-top: var(--sp-2);
+    margin-bottom: var(--sp-4);
+  }
+  .spec-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.92rem;
+  }
+  .spec-list span {
+    color: var(--muted);
+  }
+  .spec-list strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .detail-cta {
+    display: flex;
+    gap: var(--sp-2);
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 820px) {
+    .detail-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
