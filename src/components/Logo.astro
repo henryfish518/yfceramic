@@ -1,0 +1,39 @@
+---
+interface Props {
+  size?: number;
+  showText?: boolean;
+}
+const { size = 38, showText = true } = Astro.props;
+const brandText = showText ? 'Yuanfeng' : '';
+---
+
+<svg class="logo-mark" width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Yuanfeng logo">
+  <!-- Mountain range (源峰) -->
+  <path d="M4 50 L18 30 L26 40 L34 22 L44 36 L52 28 L60 50 Z" fill="none" stroke="var(--teal)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- Circuit F -->
+  <path d="M14 12 H34 V24 M14 24 H28 V36 M14 36 H22" fill="none" stroke="var(--navy)" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="34" cy="12" r="2.6" fill="var(--circuit)"/>
+  <circle cx="28" cy="24" r="2.6" fill="var(--circuit)"/>
+  <circle cx="22" cy="36" r="2.6" fill="var(--circuit)"/>
+</svg>
+
+<span class="logo-text">{brandText}</span>
+
+<style>
+  .logo-mark {
+    display: block;
+    flex: none;
+  }
+  .logo-text {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.32rem;
+    letter-spacing: 0.01em;
+    color: var(--navy);
+  }
+  :global(.logo-row) {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+</style>
