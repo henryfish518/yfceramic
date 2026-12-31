@@ -1,0 +1,160 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import Logo from '../components/Logo.astro';
+import { LANGS, LANG_LABELS, type Lang } from '../i18n/types';
+import { t } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string;
+  canonical?: string;
+}
+const { lang, title, description, canonical } = Astro.props;
+const d = t(lang);
+const base = Astro.site ? Astro.site.pathname : '';
+const canonicalUrl = canonical ?? `${Astro.site}${base}/${lang}/`;
+
+const hreflangLinks = LANGS.map((l) => ({
+  lang: l,
+  url: `${Astro.site}${base}/${l}/`,
+}));
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Yuanfeng</title>
+    {description ? <meta name="description" content={description} /> : null}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonicalUrl} />
+    {hreflangLinks.map((l) => (
+      <link rel="alternate" hreflang={l.lang === 'zh' ? 'zh-CN' : l.lang} href={l.url} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`${Astro.site}${base}/en/`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <Navbar lang={lang} />
+    <main>
+      <slot />
+    </main>
+    <footer class="footer">
+      <div class="container footer-row">
+        <div class="footer-brand">
+          <span class="logo-row">
+            <Logo size={30} showText={false} />
+          </span>
+          <div>
+            <strong>Yuanfeng Electronic Ceramics</strong>
+            <p>{d.home.footerNote}</p>
+          </div>
+        </div>
+        <div class="footer-langs">
+          {LANGS.map((l) => (
+            <a href={`${base}/${l}/`} lang={l}>{l === lang ? '● ' : ''}{LANG_LABELS[l]}</a>
+          ))}
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<script>
+  // Simple mobile menu: toggle .nav-links visibility on small screens
+  const toggle = document.createElement('button');
+  toggle.className = 'nav-toggle';
+  toggle.setAttribute('aria-label', 'Menu');
+  toggle.innerHTML = '☰';
+  const nav = document.querySelector('.nav');
+  const links = document.querySelector('.nav-links');
+  if (nav && links) {
+    nav.querySelector('.nav-row').insertBefore(toggle, links);
+    toggle.addEventListener('click', () => {
+      links.classList.toggle('open');
+      toggle.textContent = links.classList.contains('open') ? '✕' : '☰';
+    });
+  }
+</script>
+
+<style>
+  .footer {
+    margin-top: var(--sp-5);
+    background: var(--navy-deep);
+    color: rgba(255, 255, 255, 0.75);
+    padding-block: var(--sp-4);
+  }
+  .footer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--sp-3);
+    flex-wrap: wrap;
+  }
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .footer-brand strong {
+    font-family: var(--font-display);
+    color: var(--white);
+    display: block;
+    font-size: 0.95rem;
+  }
+  .footer-brand p {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .footer-langs {
+    display: flex;
+    gap: var(--sp-2);
+    flex-wrap: wrap;
+  }
+  .footer-langs a {
+    font-size: 0.78rem;
+    padding: 0.35em 0.8em;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.8);
+    transition: background 0.15s ease;
+  }
+  .footer-langs a:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  @media (max-width: 900px) {
+    .nav-links {
+      display: none;
+      flex-direction: column;
+      position: absolute;
+      top: 68px;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      padding: var(--sp-2) var(--sp-3);
+      gap: var(--sp-1);
+    }
+    .nav-links.open {
+      display: flex;
+    }
+    .nav-toggle {
+      display: inline-flex;
+      background: none;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      padding: 0.35em 0.6em;
+      cursor: pointer;
+    }
+  }
+</style>
