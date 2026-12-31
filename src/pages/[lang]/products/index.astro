@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import { type Lang } from '../../../i18n/types';
+import { t } from '../../../i18n';
+import { PRODUCTS, type Category } from '../../../data/products';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'en' } }, { params: { lang: 'zh' } }, { params: { lang: 'id' } }, { params: { lang: 'th' } }, { params: { lang: 'vi' } }, { params: { lang: 'fil' } }];
+}
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.params;
+const d = t(lang);
+
+const sections: { id: string; key: keyof typeof d.products; cat: Category }[] = [
+  { id: 'substrate', key: 'categorySubstrate', cat: 'substrate' },
+  { id: 'package', key: 'categoryPackage', cat: 'package' },
+  { id: 'custom', key: 'categoryCustom', cat: 'custom' },
+];
+---
+
+<BaseLayout lang={lang} title={d.products.title} description={d.products.subtitle}>
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow">{d.nav.products}</p>
+      <h1>{d.products.title}</h1>
+      <p>{d.products.subtitle}</p>
+      <div class="filters">
+        {sections.map((s) => (
+          <a href={`#${s.id}`} class="filter">{d.products[s.key]}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {sections.map((s) => (
+        <div class="cat-block" id={s.id}>
+          <h2>{d.products[s.key]}</h2>
+          <div class="grid">
+            {PRODUCTS.filter((p) => p.category === s.cat).map((p) => (
+              <ProductCard product={p} lang={lang} href={`/${lang}/products/${p.slug}`} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    background: linear-gradient(150deg, var(--navy-deep), var(--navy-soft));
+    color: var(--white);
+    padding-block: var(--sp-5) var(--sp-4);
+  }
+  .page-head .eyebrow {
+    color: var(--teal-bright);
+  }
+  .page-head h1 {
+    color: var(--white);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    margin-block: 0.3em 0.4em;
+  }
+  .page-head p {
+    color: rgba(255, 255, 255, 0.8);
+    max-width: 560px;
+  }
+  .filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: var(--sp-3);
+  }
+  .filter {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 0.5em 1.1em;
+    border-radius: 999px;
+    transition: background 0.15s ease;
+  }
+  .filter:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .cat-block {
+    margin-bottom: var(--sp-5);
+    scroll-margin-top: 90px;
+  }
+  .cat-block h2 {
+    font-size: 1.4rem;
+    margin-bottom: var(--sp-3);
+    padding-bottom: 0.4em;
+    border-bottom: 2px solid var(--teal-20);
+  }
+  .cat-block:last-child {
+    margin-bottom: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--sp-3);
+  }
+</style>
